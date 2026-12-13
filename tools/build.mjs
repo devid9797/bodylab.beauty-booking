@@ -926,6 +926,7 @@ ${nav(page, alt)}
         <span class="eyebrow">${ICON.car}${esc(i.parkH)}</span>
         <p class="ip">${i.parkP1}</p>
         <p class="ip soft">${esc(i.parkP2)}</p>
+        <div class="apps"><span class="app"><img src="${p.img('app-mobilly.png')}" alt="" width="32" height="32" loading="lazy">Mobilly</span><span class="app"><img src="${p.img('app-snabb.png')}" alt="" width="32" height="32" loading="lazy">Snabb</span></div>
         <figure class="ifig ifig-tall" data-gallery="info"><img src="${p.img('parking-machine.jpg')}" alt="${esc(i.photoAlt[2])}" loading="lazy"></figure>
       </article>
       <article class="icard dark-card rv" style="--d:3">
