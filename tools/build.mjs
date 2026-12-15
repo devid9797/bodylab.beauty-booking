@@ -33,6 +33,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
 
 // Version of an asset in its link (?v=...) – a browser never pairs a new page with an old cached stylesheet/script.
+// Safety net: the reveal animations hide blocks (opacity 0) until new.js shows them. If the script never arrives
+// (flaky network, a broken deploy), show everything after 4 s instead of leaving a blank page.
+const FALLBACK_CSS = '.rv,.mask>span,.line-grow{opacity:1!important;transform:none!important}';
+const FALLBACK_JS = "setTimeout(function(){if(!(window.BL&&window.BL.observe)){var s=document.createElement('style');s.textContent='" + FALLBACK_CSS + "';document.head.appendChild(s)}},4000)";
 const ver = f => createHash('sha1').update(readFileSync(join(ROOT, 'assets', f))).digest('hex').slice(0, 8);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pad = n => String(n).padStart(2, '0');
@@ -168,10 +172,10 @@ function head(page, extra = '') {
 ${seo}
 <link rel="icon" type="image/png" href="/images/favicon.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">${page.kind === 'home' && L === 'lv' ? '\n' + LV_HOME_REDIRECT : ''}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${p.asset('new.css')}">${extra}
+<link rel="preload" href="/assets/fonts/montserrat-${L === 'ru' ? 'cyrillic' : 'latin'}.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${p.asset('new.css')}">
+<script>${FALLBACK_JS}</script>
+<noscript><style>${FALLBACK_CSS}</style></noscript>${extra}
 </head>`;
 }
 
@@ -1022,7 +1026,6 @@ function notFoundPage() {
 <meta name="robots" content="noindex">
 <title>404 – BodyLab.Beauty</title>
 <link rel="icon" type="image/png" href="/images/favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/new.css?v=${ver('new.css')}">
 </head>
 <body>

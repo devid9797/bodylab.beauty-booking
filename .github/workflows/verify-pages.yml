@@ -1,0 +1,43 @@
+name: Verify live site
+
+# After every publish (and every 6 hours) check that the live site serves every file with the right size.
+# If GitHub Pages published some files empty, ask it to rebuild; the run fails (GitHub emails the owner)
+# when the site is still broken afterwards.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+
+concurrency:
+  group: verify-live
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the live site (retry while Pages is still publishing)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ok=0
+          rebuilt=0
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "$attempt" = "1" ]; then sleep 120; fi
+            if tools/verify-live.sh; then ok=1; break; fi
+            if [ "$attempt" = "4" ] && [ "$rebuilt" = "0" ]; then
+              echo "Still broken - asking GitHub Pages for a fresh build"
+              gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true
+              rebuilt=1
+            fi
+            sleep 150
+          done
+          [ "$ok" = "1" ]
