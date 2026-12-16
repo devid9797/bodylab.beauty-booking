@@ -1393,3 +1393,9 @@ select.cc{font:inherit;font-size:14px;font-weight:600;color:var(--accent);outlin
 @media (max-width:640px){
   .consent-banner{left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:22px 22px 0 0;background:#FFFEFA;-webkit-backdrop-filter:none;backdrop-filter:none;padding:16px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(75,71,67,.14)}
 }
+
+/* Телефон: кнопки cookie на всю ширину баннера (поровну) */
+@media (max-width:640px){
+  .consent-actions{justify-content:stretch}
+  .consent-banner .btn-primary,.consent-banner .btn-outline{flex:1 1 0;padding:14px 18px;font-size:14px;text-align:center}
+}
