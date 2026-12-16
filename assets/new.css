@@ -1386,3 +1386,10 @@ select.cc{font:inherit;font-size:14px;font-weight:600;color:var(--accent);outlin
 .big{display:flex;align-items:baseline;justify-content:flex-start}
 .big small{margin-left:.08em}
 .big small.sym{align-self:center;font-size:.6em;line-height:1;font-weight:800;margin-left:.03em;letter-spacing:0}
+
+/* Телефон: баннер cookie прижат к нижнему краю экрана на всю ширину и полностью непрозрачный —
+   Safari (iOS 26) окрашивает нижнюю адресную панель в цвет такого fixed-элемента.
+   После выбора баннер удаляется, и панель снова становится прозрачной. */
+@media (max-width:640px){
+  .consent-banner{left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:22px 22px 0 0;background:#FFFEFA;-webkit-backdrop-filter:none;backdrop-filter:none;padding:16px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(75,71,67,.14)}
+}
